@@ -297,7 +297,7 @@ test('on a phone the lit drawing and the start of the fix share the first screen
   }
 });
 
-test('first screen: an example result, the maker and a 48 px upload target; the weekly email and source are in the footer', async () => {
+test('first screen: an example result, the maker and a 48 px upload target; the Breakage Calendar and source are in the footer', async () => {
   const { check } = await import('../engine.js');
   const { OFFICIAL_IMAGE_EDIT } = await import('../example.js');
   const real = check(OFFICIAL_IMAGE_EDIT, '', {});
@@ -330,7 +330,10 @@ test('first screen: an example result, the maker and a 48 px upload target; the 
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.local-badge'), '::before').content), 'none', 'no status dot');
     assert.equal((await page.textContent('.local-badge')).replace(/\s+/g, ' '), 'Runs in your browser, offline');
     assert.equal(await page.isVisible('.local-badge .badge-more'), width >= 600, 'a phone shows "Runs offline"');
-    assert.equal(await page.getAttribute('.site-footer a >> text=Get the weekly email: what breaks next', 'href'), 'https://cybernative.ai/breakage-calendar/#wbn-email-calendar');
+    assert.doesNotMatch(await page.content(), /weekly(\s|&nbsp;)+e-?mail|wbn-email/i, 'the weekly email closed on 14 November 2026');
+    const calendar = page.locator('.site-footer a', { hasText: 'Breakage Calendar' });
+    assert.equal(await calendar.textContent(), 'Breakage Calendar: dated changes that break software');
+    assert.equal(await calendar.getAttribute('href'), 'https://cybernative.ai/breakage-calendar/');
     assert.equal(await page.getAttribute('.site-footer a >> text=Source on GitHub', 'href'), 'https://github.com/CyberNative-AI/comfy-qwen-preflight');
     assert.equal(await page.locator('.site-footer form').count(), 0, 'a link, not a form');
     assert.deepEqual(errors, []);
